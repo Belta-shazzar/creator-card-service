@@ -1,0 +1,15 @@
+module.exports = {
+  CARD_CREATED: 'Creator Card Created Successfully.',
+  CARD_RETRIEVED: 'Creator Card Retrieved Successfully.',
+  CARD_DELETED: 'Creator Card Deleted Successfully.',
+  SLUG_TAKEN: 'Slug is already taken',
+  ACCESS_CODE_REQUIRED_FOR_PRIVATE: 'access_code is required when access_type is private',
+  ACCESS_CODE_NOT_ALLOWED_ON_PUBLIC: 'access_code can only be set on private cards',
+  CARD_NOT_FOUND: 'Creator card not found',
+  ACCESS_CODE_REQUIRED: 'This card is private. An access code is required',
+  INVALID_ACCESS_CODE: 'Invalid access code',
+  INVALID_URL: 'Each link url must start with http:// or https://',
+  INVALID_AMOUNT: 'Each rate amount must be a positive integer (no decimals)',
+  INVALID_SLUG_FORMAT: 'Slug may only contain letters, numbers, hyphens, and underscores',
+  INVALID_ACCESS_CODE_FORMAT: 'access_code must be exactly 6 alphanumeric characters (letters and numbers only)',
+};
