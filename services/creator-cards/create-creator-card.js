@@ -5,6 +5,7 @@ const { randomBytes } = require('@app-core/randomness');
 const CreatorCards = require('@app/repository/creator-cards');
 const { CreatorCardMessages } = require('@app/messages');
 const serializeCard = require('./serialize-card');
+const { hash } = require('@app-core/security')
 
 const spec = `root {
   title string<trim|minLength:3|maxLength:100>
@@ -132,6 +133,8 @@ async function createCreatorCard(serviceData, options = {}) {
       slug = generated;
     }
 
+    const accessCode = data.access_code ? await hash.createBHash(data.access_code) : null;
+
     const created = await CreatorCards.create({
       title: data.title,
       description: data.description || null,
@@ -141,10 +144,10 @@ async function createCreatorCard(serviceData, options = {}) {
       service_rates: data.service_rates || null,
       status: data.status,
       access_type: effectiveAccessType,
-      access_code: data.access_code || null,
+      access_code: accessCode,
     });
 
-    response = serializeCard(created, true);
+    response = serializeCard({ ...created, access_code: data.access_code || null }, true);
   } catch (error) {
     appLogger.errorX(error, 'create-creator-card-error');
     throw error;

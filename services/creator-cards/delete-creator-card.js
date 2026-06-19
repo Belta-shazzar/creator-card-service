@@ -3,6 +3,7 @@ const { throwAppError } = require('@app-core/errors');
 const { appLogger } = require('@app-core/logger');
 const CreatorCards = require('@app/repository/creator-cards');
 const { CreatorCardMessages } = require('@app/messages');
+const serializeCard = require('./serialize-card');
 
 const spec = `root {
   slug string<trim|minLength:1>
@@ -10,22 +11,6 @@ const spec = `root {
 }`;
 
 const parsedSpec = validator.parse(spec);
-
-function serializeCard(card, includeAccessCode) {
-  const { _id, access_code, deleted, ...rest } = card;
-  const serialized = {
-    id: _id,
-    ...rest,
-    description: rest.description || null,
-    links: rest.links || [],
-    service_rates: rest.service_rates || null,
-    deleted: deleted && deleted !== 0 ? deleted : null,
-  };
-  if (includeAccessCode) {
-    serialized.access_code = access_code || null;
-  }
-  return serialized;
-}
 
 async function deleteCreatorCard(serviceData, options = {}) {
   let response;

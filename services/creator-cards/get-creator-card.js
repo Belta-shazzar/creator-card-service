@@ -3,6 +3,8 @@ const { throwAppError } = require('@app-core/errors');
 const { appLogger } = require('@app-core/logger');
 const CreatorCards = require('@app/repository/creator-cards');
 const { CreatorCardMessages } = require('@app/messages');
+const serializeCard = require('./serialize-card');
+const { hash } = require('@app-core/security')
 
 const spec = `root {
   slug string<trim|minLength:1>
@@ -10,18 +12,6 @@ const spec = `root {
 }`;
 
 const parsedSpec = validator.parse(spec);
-
-function serializeCard(card) {
-  const { _id, access_code, deleted, ...rest } = card;
-  return {
-    id: _id,
-    ...rest,
-    description: rest.description || null,
-    links: rest.links || [],
-    service_rates: rest.service_rates || null,
-    deleted: deleted && deleted !== 0 ? deleted : null,
-  };
-}
 
 async function getCreatorCard(serviceData, options = {}) {
   let response;
@@ -34,7 +24,7 @@ async function getCreatorCard(serviceData, options = {}) {
       throwAppError(CreatorCardMessages.CARD_NOT_FOUND, 'NF01');
     }
 
-    if (card.status === 'draft') {
+    if (card.access_type === 'public' && card.status === 'draft') {
       throwAppError(CreatorCardMessages.CARD_NOT_FOUND, 'NF02');
     }
 
@@ -42,7 +32,7 @@ async function getCreatorCard(serviceData, options = {}) {
       if (!data.access_code) {
         throwAppError(CreatorCardMessages.ACCESS_CODE_REQUIRED, 'AC03');
       }
-      if (card.access_code !== data.access_code) {
+      if (!(await hash.validateBHash(data.access_code, card.access_code))) {
         throwAppError(CreatorCardMessages.INVALID_ACCESS_CODE, 'AC04');
       }
     }
